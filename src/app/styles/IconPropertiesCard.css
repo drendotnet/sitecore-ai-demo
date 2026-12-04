@@ -1,7 +1,8 @@
 /* ============================================================================
    ICON PROPERTIES CARD COMPONENT
-   Cards are rendered as siblings in main#content and flow into a single row
-   (same approach as the half-width news cards).
+   Runs of up to four cards remain inline. Longer runs are grouped by Layout
+   outside editing mode. CSS handles scrolling; the client wrapper synchronizes
+   the side arrows and page navigation.
    ============================================================================ */
 
 .icon-properties-card {
@@ -57,8 +58,148 @@
   font-family: var(--font-family-base);
 }
 
+.icon-properties-carousel {
+  --icon-card-gap: 24px;
+  --icon-card-visible: 4.2;
+  position: relative;
+  width: min(var(--content-width), calc(100% - 64px));
+  margin: 32px auto;
+}
+
+.icon-properties-carousel__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(
+    (100% - (var(--icon-card-visible) - 1) * var(--icon-card-gap)) / var(--icon-card-visible)
+  );
+  gap: var(--icon-card-gap);
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.icon-properties-carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.icon-properties-carousel__track > .icon-properties-card {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  scroll-snap-align: start;
+}
+
+.icon-properties-carousel__track:focus-visible,
+.icon-properties-carousel button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}
+
+.icon-properties-carousel__viewport {
+  position: relative;
+}
+
+.icon-properties-carousel button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.icon-properties-carousel button svg {
+  width: 24px;
+  height: 24px;
+}
+
+.icon-properties-carousel__arrow--previous svg {
+  transform: rotate(180deg);
+}
+
+.icon-properties-carousel__side-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--white);
+}
+
+.icon-properties-carousel__side-arrow.icon-properties-carousel__arrow--previous {
+  left: -30px;
+}
+
+.icon-properties-carousel__side-arrow.icon-properties-carousel__arrow--next {
+  right: -30px;
+}
+
+.icon-properties-carousel__side-arrow:disabled {
+  visibility: hidden;
+}
+
+.icon-properties-carousel__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 54px;
+}
+
+.icon-properties-carousel__page-arrow,
+.icon-properties-carousel__dot {
+  width: 40px;
+  height: 40px;
+  background: transparent;
+}
+
+.icon-properties-carousel__page-arrow {
+  color: var(--navy);
+}
+
+.icon-properties-carousel__pagination .icon-properties-carousel__page-arrow svg {
+  width: 20px;
+  height: 20px;
+}
+
+.icon-properties-carousel__page-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.icon-properties-carousel__dot::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #a5a5a5;
+}
+
+.icon-properties-carousel__dot[aria-current='page']::before {
+  width: 20px;
+  height: 20px;
+  border: 4px solid var(--blue);
+  background: var(--white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-properties-carousel__track {
+    scroll-behavior: auto;
+  }
+}
+
 /* Responsive design */
 @media (max-width: 1024px) {
+  .icon-properties-carousel {
+    --icon-card-visible: 2.2;
+  }
+
   .icon-properties-card {
     --icon-card-visible: 2;
     padding: 24px 20px;
@@ -80,6 +221,11 @@
 }
 
 @media (max-width: 640px) {
+  .icon-properties-carousel {
+    --icon-card-visible: 1.15;
+    --icon-card-gap: 16px;
+  }
+
   .icon-properties-card {
     --icon-card-visible: 1;
     --icon-card-gap: 16px;
